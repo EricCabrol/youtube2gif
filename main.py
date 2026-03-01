@@ -1,24 +1,47 @@
 import yt_dlp
+import argparse
+import os
 from moviepy.video.io.VideoFileClip import VideoFileClip
 
-def main():
 
-
-    # 1. Download the video from YouTube
-    url = 'https://www.youtube.com/watch?v=mk-4LUtGIGQ'
+def download_video(url: str, output_path: str = "video.mp4") -> str:
     ydl_opts = {
         'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]',
-        'outtmpl': 'video.mp4',
+        'outtmpl': output_path,
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
+    return output_path
 
-    # 2. Extract the segment and convert to GIF
-    with VideoFileClip("video.mp4") as clip:
-        subclip = clip.subclipped(19, 24).resized(width=480)
-        subclip.write_gif("my_animation.gif", fps=10)
 
+def convert_to_gif(video_path: str, start: float, end: float, width: int = 480, output: str = "my_animation.gif") -> str:
+    with VideoFileClip(video_path) as clip:
+        subclip = clip.subclipped(start, end).resized(width=width)
+        subclip.write_gif(output, fps=10)
+    return output
+
+def ask_for_download(video_path: str) -> bool:
+    if os.path.exists(video_path):
+        answer = input(f"'{video_path}' already exists. Re-download? [y/N] ").strip().lower()
+        return answer == "y"
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Download a YouTube video and convert a segment to GIF")
+    parser.add_argument("url", help="YouTube URL")
+    parser.add_argument("--start", type=float, default=0, help="Start time in seconds (default: 0)")
+    parser.add_argument("--end", type=float, default=5, help="End time in seconds (default: 5)")
+    parser.add_argument("--width", type=int, default=480, help="Output GIF width (default: 480)")
+    parser.add_argument("--output", default="my_animation.gif", help="Output file name (default: my_animation.gif)")
+    args = parser.parse_args()
+
+    video_path = "video.mp4"
+    if ask_for_download(video_path):
+        download_video(args.url, video_path)
+
+    convert_to_gif(video_path, args.start, args.end, args.width, args.output)
 
 
 if __name__ == "__main__":

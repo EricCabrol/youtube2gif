@@ -17,7 +17,7 @@ def download_video(url: str, output_path: str = "video.mp4") -> str:
     return output_path
 
 
-def convert_to_gif(video_path: str, start: float, end: float, width: int = 480, output: str = "my_animation.gif") -> str:
+def convert_to_gif(video_path: str, start: float, end: float, width: int = 800, output: str = "my_animation.gif") -> str:
     with VideoFileClip(video_path) as clip:
         subclip = clip.subclipped(start, end).resized(width=width)
         subclip.write_gif(output, fps=10)
@@ -35,7 +35,7 @@ def main():
     parser.add_argument("url", help="YouTube URL")
     parser.add_argument("--start", type=float, default=0, help="Start time in seconds (default: 0)")
     parser.add_argument("--end", type=float, default=5, help="End time in seconds (default: 5)")
-    parser.add_argument("--width", type=int, default=480, help="Output GIF width (default: 480)")
+    parser.add_argument("--width", type=int, default=800, help="Output GIF width (default: 800)")
     parser.add_argument("--output", default="my_animation.gif", help="Output file name (default: my_animation.gif)")
     args = parser.parse_args()
 

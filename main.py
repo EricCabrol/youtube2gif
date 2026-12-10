@@ -2,13 +2,15 @@ import yt_dlp
 import argparse
 import os
 from moviepy.video.io.VideoFileClip import VideoFileClip
+from yt_dlp.extractor.youtube import YoutubeIE
 
 
 def download_video(url: str, output_path: str = "video.mp4") -> str:
     ydl_opts = {
         'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]',
         'outtmpl': output_path,
-        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'overwrites': True,  # sinon yt-dlp garde le fichier existant
+        'js_runtimes': {'node': {}},  # par défaut yt-dlp ne cherche que deno
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
@@ -37,7 +39,7 @@ def main():
     parser.add_argument("--output", default="my_animation.gif", help="Output file name (default: my_animation.gif)")
     args = parser.parse_args()
 
-    video_path = "video.mp4"
+    video_path = f"{YoutubeIE.extract_id(args.url)}.mp4"  # un cache par vidéo
     if ask_for_download(video_path):
         download_video(args.url, video_path)
 
